@@ -14,3 +14,5 @@ Welcome to the tarantula wiki!
 [Linux course notes.txt](https://github.com/o0SpeedySam0o/tarantula/files/10057660/Linux.course.notes.txt)
 ![DPKG basics](https://user-images.githubusercontent.com/105387852/203089469-1231491e-7386-4a4c-a74f-fc02a6ee662d.jpg)
 ![how apt works](https://user-images.githubusercontent.com/105387852/203089471-e0244588-917f-4e6e-ac49-d3694915d4be.jpg)
+[working with shell pt 2.txt](https://github.com/o0SpeedySam0o/tarantula/files/10068321/working.with.shell.pt.2.txt)
+![Pipe basics](https://user-images.githubusercontent.com/105387852/203340801-a2cddc8d-2c24-47a4-a1d5-35ff28a95da7.jpg)
