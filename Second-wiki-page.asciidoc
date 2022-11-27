@@ -1,1 +1,241 @@
-more data
+security and file permissions:
+
+Access Control - USernames and passwords to determine access.
+PAM - Pluggable Authentication Module. Ususally used to authenticate users for programs and services.
+Network security - to restrict/allow access to services listening on the Linux server (can be done using IP tables and firewalld)
+SSH HArdening - secureshell 
+SELinux - security policies that isolate services running on the same system from one another, thus protecting the system.
+There are more entities.
+
+
+
+File ownership and permissions
+
+Account: all users have accounts (username and password). each user has a UID - unique identifier. 
+
+Information about all users of the system can be found in /etc/passwd 
+
+Group: a collection of owners sharing one or more attributes such as a role or function in the system. Each group has a unique identifier: GID.
+
+data about groups is stored in /etc/group. 
+
+Primary GID: If a user isn't a part of a group, it is automatically assigned a group with the same name and ID as the user's identifiers. 
+
+User attributes:
+ - username
+ - UID
+ - GID
+ - Home directory
+ - Default Shell
+
+Check a specific user's details: id <username to check>
+To find a user's home directory: grep -i <username to check> /etc/passwd
+
+User types:
+
+User account - regular users, assigned UIDs starting in 1. Have regular user access and permissions unless granted otherwise.
+
+Super User account - root account. Assigned UID 0. Has full control and access to every part of the system and can perform all actions and commands the system can execute.
+
+System account - software-assigned users. Created when Software is installed on the system. Created for software that need access to parts of the system in order to run, but not SU access. UIDs assigned are 100 or between 500 and 1000.
+System accounts don't usually have a home directory. If they do, it's not under /home/ Example: SSH, Mail
+
+Service accounts - service-assigned users. created when services are installed 
+
+
+Commands:
+
+id - identify a user
+who - list the users currently connected to the system
+last - display a record of all logged in users as well as date and time of last reboot
+
+Switching users:
+
+su - switch users.
+sudo - escalted privilage, perform a command as a root user. 
+
+The list of users who can use sudo is found in /etc/sudoers. 
+
+visudo - edit the list
+
+Prevent users from logging in as root users directly: set up nologin shell for the root user
+
+check: grep -i ^root /etc/passwd
+
+
+SUDO:
+Sudoers file syntax:
+
+each entry in the file will be structured as follows: 
+1. user or group - who is a sudoer. groups names are preceeded with a "%" sign. %groupname %sudo
+2. hosts - what host may the user or group affect. Default is ALL, but can be specified. Example: localhost. 
+3. user - what users and groups can be used to run commands by the user from field 1. Default is ALL and it means any user, not just root, can be used to run the commands.
+
+Example: root@caleston-lp10:/home/bob#
+4. command - what commands can be executed as sudo by the sudoer. Example: /bin/ls, ALL(unrestricted)
+
+User management:
+
+useradd - create a new user 
+passwd - set a password for the user. Syntax: passwd <username to affect>
+
+Both of these commands need to be run as root to be executed. 
+
+Common flags used when adding a user:
+
+-c: custom comments
+-d: custom home directory
+-e: expiry date
+-g: specific GID
+-u: specific UID
+-s: custom login shells
+-G: create a user with multiple secondary groups
+
+userdel - delete a user
+groupadd - add a group.
+
+-g: custom GID for the new group. Example: groupadd -g 1011 Developer
+
+groupdel - delete a group
+
+
+
+File permissions and ownership:
+
+File type identifiers:
+
+- - regular file
+d - directory
+c - character device
+l - link
+s - socket file
+p - pipe
+b - block device
+
+Linux checks permissions sequentially - first owner permissions, then group permissions and lastly other's permissions.
+r - read. Ocatal value 4
+w - write. Octal value 2
+x - execute. Octal value 1
+- - no permission. Octal value 0.
+
+- rwxrwxr-x = Owner can read write and execute, group can read write and execute, and others can read and execute. 
+
+When using octal values to represent permission level to a file, they are displayed cumulatively. 
+
+RWX access is level 7
+RW- access is level 6
+R-X access is level 5
+R-- access is level 4
+-wx access is level 3
+-w- access is level 2
+--x access is level 1
+--- access is level 0
+
+
+Sequential application means that if a user accesses a file as an owner, all other permissions the user may have, say as part of the group - are ignored. 
+If the user isn't an owner but a part of the group, the group permissions apply and all others are ignored.
+
+Modifying file permissions:
+
+chmod - set file permissions
+Syntax: chmod <new permission set for the file> <file to apply the changes to>
+
+permissions syntax: 
+u - owner user
+g - group
+o - others
+"+" to add permissions "-" to revoke them.
+
+examples: 
+chmod go-rwx test_file = revoke all access to test_file from groups and others.
+chmod u+rwx test_file = provide full access to the owner.
+chmod u+rwx,g+r-x,o-rwx test_file = give full access to the owner, read and execute to groups, and no access to others
+
+The same can be done with octal values: 
+chmod 700 test_file
+chmod 777 test_file
+chmod 650 test_file
+etc
+
+chown - set file ownership
+Syntax: chown <new owner user:new owner group> <file/directory to affect>. if no group is specified, only the owner is changed. 
+chgrp - set the grup ownership of the file without changing the user owner.
+
+
+SecureShell:
+
+SSH - connect to a host securely. 
+
+Requirements for the connection:
+
+1. The remote system should have an SSH service running.
+2. The remote system should be listening on port 22 for incoming traffic.
+3. The remote system needs to have on it a configured valid user to sign into using a username and password. -OR- an SSH key to connect without a password.
+
+syntax: ssh <hostname or IP of the host>
+
+ssh <username>@<hostname or IP of the host> if no user is specified, the system will use the username of the command issuer
+
+ssh -l <username>@<hostname or IP of the host>
+
+to connect without authing using a username and password every time, password-less SSH is possible
+
+Requirements: 
+1. A key pair - a set of public and private keys. 
+1.1 the public key should be inserted as an entry in the /ssh/known_users
+
+ssh keygen -t rsa : create a keypair for ssh purposes
+
+public key location: /home/username/.ssh/id_rsa.pub
+Private key location: /home/username/.ssh/id_rsa 
+
+for a single use of a password and immediate transition to ssh for future purposes: ssh-copy-id <user>@<hostname or IP>.
+
+SSH credentials are kepit in ~/.ssh/authrozied_keys
+
+
+SCP:
+secure copy - copy over ssh
+
+Syntax: scp /what/to/copy hostname:/where/to
+
+Requirements: SSH access to the remote machine, and write access to the destination directory.
+
+-r recursive. useful when copying entire directories rather than single files. 
+-p preserve ownership
+
+IPTABLES: enforce the configured network traffic rules
+
+usually come pre-installed on rpm-based distros such as centos, not necessarily so on APT based OSs. 
+
+to install: sudo apt install iptables
+
+syntax: iptables <flag> <input/output/forward> 
+
+-A: add rule to the bottom of the chain
+-I: Insert a rule at the top of the chain
+-L: list the current rules configured in the system
+-D: delete a rule. syntax iptables -D<INPUT/OUTPUT/FORWARD> <position>
+-p: protocol
+-s: source
+-d: destination
+--dport: destination port
+-j: action to take
+
+iptables -L: list the current rules configured in the system
+
+Rule types:
+
+Rules are set as a chain of checks to determine what to do with the data packet arriving at the system - accept or drop. 
+
+
+Input chain- for incoming traffic
+Foreward chain- usually found on routers, uncommon in Linux systems.
+Output chain- for outgoing traffic performed by the machine
+
+Rule order:
+First in, first out. The rules are applied to the traffic in the same order they appear in, top to bottom. if more than one rule applies to the traffic, the earlier rule will previal. 
+That means that planning is required, as exceptions to rules must appear before the rules they exceed.
+
+
+** check this later: netstat -an | grep 5432
