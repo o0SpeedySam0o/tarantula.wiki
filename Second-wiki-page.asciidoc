@@ -1,3 +1,5 @@
+
+![IMG_20221127_092610](https://user-images.githubusercontent.com/105387852/204124047-d7fb2b59-197f-4f0e-9ff7-10e8a01b6d9a.jpg)
 security and file permissions:
 
 Access Control - USernames and passwords to determine access.
